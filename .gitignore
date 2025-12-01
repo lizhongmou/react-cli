@@ -1,0 +1,100 @@
+# --------------------------
+# 核心 Node.js 相关
+# --------------------------
+# 依赖包（必须忽略，避免提交庞大的 node_modules）
+node_modules/
+# npm 安装依赖时生成的锁文件（可选，但建议提交，确保依赖版本一致）
+# package-lock.json （如果项目用 npm，保留不忽略；用 yarn 则忽略）
+# yarn.lock （如果用 yarn，保留不忽略；用 npm 则忽略）
+# pnpm-lock.yaml （同理，根据包管理器选择）
+# 可选：npm 打包产物（如果你的脚手架有构建步骤）
+dist/
+build/
+lib/
+out/
+# 可选：TypeScript 编译产物（如果用 TS 开发）
+*.tsbuildinfo
+*.d.ts
+# 可选：rollup/webpack 等构建工具的缓存
+.rollup.cache/
+webpack.config.js.cache/
+
+# --------------------------
+# 环境配置 & 敏感信息
+# --------------------------
+# 环境变量文件（本地配置，不提交到仓库）
+.env
+.env.local
+.env.development.local
+.env.production.local
+.env.test.local
+# 密钥/证书文件（如之前 CockroachDB 的证书、SSH 密钥等）
+*.pem
+*.key
+*.crt
+# 敏感配置文件（本地数据库配置、API 密钥等）
+config/local.config.yaml
+config/private.config.js
+secret.json
+
+# --------------------------
+# 编辑器 & 开发工具缓存
+# --------------------------
+# VS Code
+.vscode/
+!.vscode/extensions.json  # 可选：保留扩展推荐列表
+!.vscode/settings.json    # 可选：保留项目统一设置
+*.code-workspace
+# WebStorm/IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+# Sublime Text
+*.sublime-*
+# Vim
+*.swp
+*.swo
+# 其他编辑器
+.DS_Store  # macOS 系统自动生成的垃圾文件
+Thumbs.db  # Windows 系统自动生成的垃圾文件
+.npmrc     # npm 本地配置（可能包含镜像源、代理等）
+.yarnrc    # yarn 本地配置
+.pnpmrc    # pnpm 本地配置
+
+# --------------------------
+# 日志 & 临时文件
+# --------------------------
+# 日志文件
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# 临时文件
+tmp/
+temp/
+*.tmp
+*.temp
+# 测试相关
+coverage/  # 单元测试覆盖率报告
+.jest-cache/
+.vitest/
+
+# --------------------------
+# 其他杂项
+# --------------------------
+# 操作系统生成的文件
+.DS_Store
+Thumbs.db
+# 压缩包/安装包
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+# 本地构建的可执行文件（如果脚手架是 CLI 工具，打包后的二进制文件）
+*.exe
+*.bin
+# 文档生成产物（如 JSDoc、Typedoc）
+docs/dist/
+docs/out/

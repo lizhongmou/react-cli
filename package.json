@@ -1,0 +1,28 @@
+{
+  "name": "my-custom-cli",
+  "version": "1.0.0",
+  "description": "react custom cli",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "bin": {
+    "my-cli": "./index.js"
+  },
+  "keywords": [
+    "cli",
+    "脚手架",
+    "project-template"
+  ],
+  "author": "BuLuSiLi",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^9.4.0",
+    "download-git-repo": "^3.0.2",
+    "fs-extra": "^10.1.0",
+    "inquirer": "^8.2.6",
+    "log-symbols": "^4.0.1",
+    "ora": "^5.4.1"
+  }
+}
