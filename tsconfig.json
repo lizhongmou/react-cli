@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "es2022", // 必须 >= es2020，支持 import.meta
+    "module": "Node16", // 明确设置为 es2022（支持 import.meta）
+    "moduleResolution": "node16", // 兼容 Node 模块解析，同时支持 ES 模块
+    "lib": ["dom", "dom.iterable", "es2022"], // 包含 es2022 库
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0",
+
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "useDefineForClassFields": false, // 兼容旧版类组件语法（可选
+    // 关键配置：指定类型文件目录和需要加载的类型库
+    "typeRoots": [
+      "./node_modules/@types", // 默认类型目录
+      "./node_modules/@types/craco__craco" // 强制扫描 craco 类型
+    ],
+    "types": [
+      "craco__craco", // 显式加载 craco 类型
+      "node", // 可选：加载 Node 类型（避免 path 模块类型报错）
+      "react",
+      "react-dom"
+    ]
+  },
+  "include": [
+    "src/**/*",
+    "src/types/**/*",
+    "craco.config.ts" // 包含 craco 配置文件（TS 扫描）
+  ],
+  "exclude": ["node_modules", "build"]
+}

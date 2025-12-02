@@ -1,0 +1,80 @@
+/* 全局样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  background-color: #f5f7fa;
+  color: #333;
+}
+
+/* 覆盖 AntD 默认样式 */
+.ant-layout {
+  background-color: #f5f7fa;
+}
+
+.ant-card {
+  border-radius: 8px !important;
+}
+
+.ant-btn-primary {
+  background-color: #1890ff !important;
+  border-color: #1890ff !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: #40a9ff !important;
+  border-color: #40a9ff !important;
+}
+
+/* 表格样式优化 */
+.ant-table {
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  font-weight: 600 !important;
+}
+
+/* 表单样式优化 */
+.ant-form-item-label > label {
+  font-weight: 500 !important;
+}
+
+/* 滚动条样式优化（Chrome） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+  .layout-content {
+    margin: 12px !important;
+    padding: 16px !important;
+  }
+
+  .home-cards {
+    grid-template-columns: 1fr !important;
+  }
+}
