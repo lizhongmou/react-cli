@@ -1,12 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import userReducer from './slices/user';
-import systemReducer from './slices/system'; // 确保导入 system 切片
+// import systemReducer from './slices/system'; // 确保导入 system 切片
 
 // 简化配置，确保 Redux 正常启动
 const store = configureStore({
   reducer: {
     user: userReducer,
-    system: systemReducer, // 添加到 rootReducer
+    // system: systemReducer, // 添加到 rootReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

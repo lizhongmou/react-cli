@@ -1,40 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { request } from '@/api';
+import { UserItem, UserState, LoginParams, LoginResponseData } from '../type';
 import { ApiResponse } from '@/api/request';
-
-export interface UserItem {
-  id: string;
-  username: string;
-  name: string;
-  phone?: string;
-  email?: string;
-  status?: number;
-  roles?: string[];
-  createTime?: string;
-  permissions?: string[];
-  [key: string]: unknown;
-}
-
-interface LoginParams {
-  username: string;
-  password: string;
-  remember?: boolean;
-}
-
-interface LoginResponseData {
-  token: string;
-  user: UserItem; // 确保 user 是完整的 UserItem 类型
-}
-
-// 完善 UserState 类型
-interface UserState {
-  users: UserItem[];
-  loading: boolean;
-  error: string | null;
-  currentUser: UserItem | null;
-  token: string | null;
-  savedAccount: { username: string; password: string } | null;
-}
 
 // 初始化状态
 const initialState: UserState = {
@@ -49,7 +16,7 @@ const initialState: UserState = {
 // 登录 AsyncThunk
 export const login = createAsyncThunk('user/login', async (params: LoginParams, { rejectWithValue }) => {
   try {
-    const res = await request.post<LoginResponseData>('/system/login', {
+    const res: ApiResponse<LoginResponseData> = await request.post<LoginResponseData>('/system/login', {
       username: params.username,
       password: params.password,
     });
@@ -60,9 +27,9 @@ export const login = createAsyncThunk('user/login', async (params: LoginParams, 
 
     // 确保 user 字段完整
     const user = {
-      id: res.data.user.id || `user-${Date.now()}`,
-      username: res.data.user.username || params.username,
-      name: res.data.user.name || params.username,
+      // id: res.data.user.id || `user-${Date.now()}`,
+      // username: res.data.user.username || params.username,
+      // name: res.data.user.name || params.username,
       roles: res.data.user.roles || [],
       permissions: res.data.user.permissions || [],
       ...res.data.user,

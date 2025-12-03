@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Form, Input, Button, Card, Checkbox, message, Typography } from 'antd';
@@ -7,23 +7,17 @@ import { login, clearError, clearSavedAccount } from '@/store/slices/user';
 import { RootState, AppDispatch } from '@/store';
 import styles from './Login.module.css';
 import PasswordStrength from '@/components/common/PasswordStrength';
+import type { LoginFormValues } from '@/types/login';
 import { ENV } from '@/utils/env';
 
 const { Text } = Typography;
-
-// 定义表单字段类型（替换 any）
-interface LoginFormValues {
-  username: string;
-  password: string;
-  remember: boolean;
-}
 
 const Login: React.FC = () => {
   const [form] = Form.useForm<LoginFormValues>();
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const location = useLocation();
-
+  const [password, setPassword] = useState('');
   const { loading, error, token, savedAccount } = useSelector((state: RootState) => state.user);
   const fromPath = (location.state as { from?: string })?.from || '/home';
 
@@ -39,12 +33,12 @@ const Login: React.FC = () => {
   }, [form, savedAccount]);
 
   // 已登录跳转（防止重复跳转）
-  useEffect((): void => {
-    if (token) {
-      navigate(fromPath, { replace: true });
-      message.success('登录成功');
-    }
-  }, [token, navigate, fromPath]);
+  // useEffect((): void => {
+  //   if (token) {
+  //     navigate(fromPath, { replace: true });
+  //     message.success('登录成功');
+  //   }
+  // }, [token, navigate, fromPath]);
 
   // 错误提示（自动清除）
   useEffect(() => {
@@ -123,6 +117,25 @@ const Login: React.FC = () => {
             rules={[
               { required: true, message: '请输入密码' },
               { min: 6, message: '密码长度不能少于 6 位' },
+              { required: true, message: '请输入密码' },
+              // 这里可以添加与强度组件一致的规则（双重校验）
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value) {
+                    return Promise.reject(new Error('请输入密码'));
+                  }
+                  // 与强度组件的最小长度保持一致
+                  if (value.length < 6) {
+                    return Promise.reject(new Error('密码长度不能少于6位'));
+                  }
+                  // 可根据强度等级添加额外校验（如要求至少中强度）
+                  const { level } = PasswordStrength.calculateStrength(value, 6);
+                  if (level === 'weak') {
+                    return Promise.reject(new Error('密码强度过低，请增加复杂度'));
+                  }
+                  return Promise.resolve();
+                },
+              }),
             ]}
           >
             <Input
@@ -130,12 +143,34 @@ const Login: React.FC = () => {
               type="password"
               placeholder="请输入密码（测试密码：123456）"
               disabled={loading}
-              autoComplete="current-password"
+              // autoComplete="current-password"
               maxLength={20}
+              autoComplete="new-password" // 禁用自动填充
+              onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => form.validateFields(['password'])}
             />
           </Form.Item>
           {/* 密码强度检测（仅显示，不影响登录） */}
           <PasswordStrength password={form.getFieldValue('password') || ''} />
+          {/* 确认密码输入框 */}
+          {/* <Form.Item
+            name="confirmPassword"
+            label="确认密码"
+            dependencies={['password']}
+            rules={[
+              { required: true, message: '请确认密码' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('password') === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('两次输入的密码不一致'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="请再次输入密码" />
+          </Form.Item> */}
 
           <div className={styles.rememberContainer}>
             <Form.Item name="remember" valuePropName="checked">

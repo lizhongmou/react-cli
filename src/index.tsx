@@ -8,11 +8,9 @@ import ErrorBoundary from '@/components/common/ErrorBoundary';
 import { initSentry } from '@/utils/sentry';
 
 initSentry();
-// 关键：过滤 React Router 未来版本警告（仅保留其他重要警告）
 const originalWarn = console.warn;
 console.warn = (...args) => {
   const warningMessage = args[0] as string;
-  // 忽略 React Router 的 Future Flag 警告
   if (warningMessage.includes('React Router Future Flag Warning')) {
     return;
   }

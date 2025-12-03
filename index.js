@@ -1,163 +1,163 @@
 #!/usr/bin/env node
 
-const { program } = require("commander");
-const inquirer = require("inquirer");
-const download = require("download-git-repo");
-const fs = require("fs-extra");
-const path = require("path");
-const chalk = require("chalk");
-const ora = require("ora");
-const logSymbols = require("log-symbols");
-const { execSync } = require("child_process");
+const { program } = require('commander');
+const inquirer = require('inquirer');
+const download = require('download-git-repo');
+const fs = require('fs-extra');
+const path = require('path');
+const chalk = require('chalk');
+const ora = require('ora');
+const logSymbols = require('log-symbols');
+const { execSync } = require('child_process');
 
 program
-  .version(require("./package.json").version, "-v, --version")
-  .description("自定义 React 脚手架（支持 17/18/19 + TS/JS + 业务依赖）");
+  .version(require('./package.json').version, '-v, --version')
+  .description('自定义 React 脚手架（支持 17/18/19 + TS/JS + 业务依赖）');
 
 // 核心依赖映射（按 React 版本和语言适配，补充 @ant-design/icons）
 const depsMap = {
   react17: {
     js: [
-      "react@17.0.2",
-      "react-dom@17.0.2",
-      "react-router-dom@5.3.4",
-      "@reduxjs/toolkit@1.9.7",
-      "react-redux@7.2.9",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@4.24.16",
-      "@ant-design/icons@4.8.0", // React17 适配 antd4 的 icons 版本
+      'react@17.0.2',
+      'react-dom@17.0.2',
+      'react-router-dom@5.3.4',
+      '@reduxjs/toolkit@1.9.7',
+      'react-redux@7.2.9',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@4.24.16',
+      '@ant-design/icons@4.8.0', // React17 适配 antd4 的 icons 版本
     ],
     ts: [
-      "react@17.0.2",
-      "react-dom@17.0.2",
-      "react-router-dom@5.3.4",
-      "@reduxjs/toolkit@1.9.7",
-      "react-redux@7.2.9",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@4.24.16",
-      "@ant-design/icons@4.8.0",
-      "typescript@4.9.5",
-      "@types/react@17.0.79",
-      "@types/react-dom@17.0.25",
-      "@types/react-router-dom@5.3.3",
-      "@types/lodash@4.14.202",
-      "@types/node@18.19.3",
-      "@types/react-redux@7.1.33",
+      'react@17.0.2',
+      'react-dom@17.0.2',
+      'react-router-dom@5.3.4',
+      '@reduxjs/toolkit@1.9.7',
+      'react-redux@7.2.9',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@4.24.16',
+      '@ant-design/icons@4.8.0',
+      'typescript@4.9.5',
+      '@types/react@17.0.79',
+      '@types/react-dom@17.0.25',
+      '@types/react-router-dom@5.3.3',
+      '@types/lodash@4.14.202',
+      '@types/node@18.19.3',
+      '@types/react-redux@7.1.33',
     ],
   },
   react18: {
     js: [
-      "react@18.3.1",
-      "react-dom@18.3.1",
-      "react-router-dom@6.23.1",
-      "@reduxjs/toolkit@1.9.7",
-      "react-redux@8.1.3",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@5.18.1",
-      "@ant-design/icons@5.3.7", // AntD v5 独立 icons 依赖
+      'react@18.3.1',
+      'react-dom@18.3.1',
+      'react-router-dom@6.23.1',
+      '@reduxjs/toolkit@1.9.7',
+      'react-redux@8.1.3',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@5.18.1',
+      '@ant-design/icons@5.3.7', // AntD v5 独立 icons 依赖
     ],
     ts: [
-      "react@18.3.1",
-      "react-dom@18.3.1",
-      "react-router-dom@6.23.1",
-      "@reduxjs/toolkit@1.9.7",
-      "react-redux@8.1.3",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@5.18.1",
-      "@ant-design/icons@5.3.7",
-      "typescript@5.4.5",
-      "@types/react@18.3.3",
-      "@types/react-dom@18.3.0",
-      "@types/react-router-dom@5.3.3",
-      "@types/lodash@4.14.202",
-      "@types/node@20.14.2",
-      "@types/react-redux@7.1.33",
+      'react@18.3.1',
+      'react-dom@18.3.1',
+      'react-router-dom@6.23.1',
+      '@reduxjs/toolkit@1.9.7',
+      'react-redux@8.1.3',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@5.18.1',
+      '@ant-design/icons@5.3.7',
+      'typescript@5.4.5',
+      '@types/react@18.3.3',
+      '@types/react-dom@18.3.0',
+      '@types/react-router-dom@5.3.3',
+      '@types/lodash@4.14.202',
+      '@types/node@20.14.2',
+      '@types/react-redux@7.1.33',
     ],
   },
   react19: {
     js: [
-      "react@19.0.0-rc.6",
-      "react-dom@19.0.0-rc.6",
-      "react-router-dom@6.23.1",
-      "@reduxjs/toolkit@2.2.5",
-      "react-redux@9.1.2",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@5.18.1",
-      "@ant-design/icons@5.3.7",
+      'react@19.0.0-rc.6',
+      'react-dom@19.0.0-rc.6',
+      'react-router-dom@6.23.1',
+      '@reduxjs/toolkit@2.2.5',
+      'react-redux@9.1.2',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@5.18.1',
+      '@ant-design/icons@5.3.7',
     ],
     ts: [
-      "react@19.0.0-rc.6",
-      "react-dom@19.0.0-rc.6",
-      "react-router-dom@6.23.1",
-      "@reduxjs/toolkit@2.2.5",
-      "react-redux@9.1.2",
-      "axios@1.6.8",
-      "lodash@4.17.21",
-      "date-fns@2.30.0",
-      "antd@5.18.1",
-      "@ant-design/icons@5.3.7",
-      "typescript@5.4.5",
-      "@types/react@18.3.3",
-      "@types/react-dom@18.3.0",
-      "@types/react-router-dom@5.3.3",
-      "@types/lodash@4.14.202",
-      "@types/node@20.14.2",
-      "@types/react-redux@7.1.33",
+      'react@19.0.0-rc.6',
+      'react-dom@19.0.0-rc.6',
+      'react-router-dom@6.23.1',
+      '@reduxjs/toolkit@2.2.5',
+      'react-redux@9.1.2',
+      'axios@1.6.8',
+      'lodash@4.17.21',
+      'date-fns@2.30.0',
+      'antd@5.18.1',
+      '@ant-design/icons@5.3.7',
+      'typescript@5.4.5',
+      '@types/react@18.3.3',
+      '@types/react-dom@18.3.0',
+      '@types/react-router-dom@5.3.3',
+      '@types/lodash@4.14.202',
+      '@types/node@20.14.2',
+      '@types/react-redux@7.1.33',
     ],
   },
 };
 
 // 基础模板仓库（Gitee 镜像，解决 GitHub 访问问题）
 const baseTemplateRepo = {
-  js: "direct:https://gitee.com/mirrors/vite-react-template.git",
-  ts: "direct:https://gitee.com/mirrors/vite-react-ts-template.git",
+  js: 'direct:https://gitee.com/mirrors/vite-react-template.git',
+  ts: 'direct:https://gitee.com/mirrors/vite-react-ts-template.git',
 };
 
 program
-  .command("create <project-name>")
-  .description("创建 React 项目（支持 17/18/19 + TS/JS + 业务依赖）")
+  .command('create <project-name>')
+  .description('创建 React 项目（支持 17/18/19 + TS/JS + 业务依赖）')
   .action(async (projectName) => {
     // 步骤1：增强交互（React 版本、语言、UI 组件）
     const answers = await inquirer.prompt([
       {
-        type: "list",
-        name: "reactVersion",
-        message: "请选择 React 版本",
+        type: 'list',
+        name: 'reactVersion',
+        message: '请选择 React 版本',
         choices: [
-          { name: "React 17（稳定版，兼容旧项目）", value: "react17" },
-          { name: "React 18（当前主流版，支持并发渲染）", value: "react18" },
-          { name: "React 19（预览版，支持新特性）", value: "react19" },
+          { name: 'React 17（稳定版，兼容旧项目）', value: 'react17' },
+          { name: 'React 18（当前主流版，支持并发渲染）', value: 'react18' },
+          { name: 'React 19（预览版，支持新特性）', value: 'react19' },
         ],
       },
       {
-        type: "list",
-        name: "language",
-        message: "请选择语言类型",
+        type: 'list',
+        name: 'language',
+        message: '请选择语言类型',
         choices: [
-          { name: "TypeScript（推荐，类型安全）", value: "ts" },
-          { name: "JavaScript（灵活，快速开发）", value: "js" },
+          { name: 'TypeScript（推荐，类型安全）', value: 'ts' },
+          { name: 'JavaScript（灵活，快速开发）', value: 'js' },
         ],
       },
       {
-        type: "confirm",
-        name: "needAntd",
-        message: "是否需要集成 Ant Design UI 组件库？",
+        type: 'confirm',
+        name: 'needAntd',
+        message: '是否需要集成 Ant Design UI 组件库？',
         default: true,
       },
       {
-        type: "confirm",
-        name: "installDeps",
-        message: "是否自动安装依赖？",
+        type: 'confirm',
+        name: 'installDeps',
+        message: '是否自动安装依赖？',
         default: true,
       },
     ]);
@@ -167,83 +167,63 @@ program
 
     // 步骤2：检查项目目录是否存在
     if (fs.existsSync(projectPath)) {
-      console.log(
-        logSymbols.error,
-        chalk.red(`错误：项目目录 ${projectName} 已存在！`)
-      );
+      console.log(logSymbols.error, chalk.red(`错误：项目目录 ${projectName} 已存在！`));
       process.exit(1);
     }
 
-    const spinner = ora(chalk.blue("正在下载基础模板...")).start();
+    const spinner = ora(chalk.blue('正在下载基础模板...')).start();
     try {
       // 步骤3：下载基础模板（Vite + React 基础结构）
       await new Promise((resolve, reject) => {
-        download(
-          baseTemplateRepo[language],
-          projectPath,
-          { clone: true },
-          (err) => {
-            if (err) reject(err);
-            else resolve();
-          }
-        );
+        download(baseTemplateRepo[language], projectPath, { clone: true }, (err) => {
+          if (err) reject(err);
+          else resolve();
+        });
       });
-      spinner.succeed(chalk.green("基础模板下载完成！"));
+      spinner.succeed(chalk.green('基础模板下载完成！'));
 
       // 步骤4：注入业务级目录和代码（src/api、src/store、src/routes 等）
-      spinner.text = chalk.blue("正在注入业务代码...");
+      spinner.text = chalk.blue('正在注入业务代码...');
       spinner.start();
       await injectBusinessCode(projectPath, reactVersion, language, needAntd);
-      spinner.succeed(chalk.green("业务代码注入完成！"));
+      spinner.succeed(chalk.green('业务代码注入完成！'));
 
       // 步骤5：安装适配的依赖（替换基础模板的依赖）
       if (installDeps) {
-        spinner.text = chalk.blue("正在安装依赖...");
+        spinner.text = chalk.blue('正在安装依赖...');
         spinner.start();
 
         // 筛选依赖（不需要 AntD 则移除 antd 和 icons）
         let deps = depsMap[reactVersion][language];
         if (!needAntd) {
-          deps = deps.filter(
-            (dep) =>
-              !dep.startsWith("antd@") && !dep.startsWith("@ant-design/icons@")
-          );
+          deps = deps.filter((dep) => !dep.startsWith('antd@') && !dep.startsWith('@ant-design/icons@'));
         }
 
         // 安装依赖（使用 npm/pnpm/yarn 自动检测）
-        const pkgManager = fs.existsSync(
-          path.resolve(process.cwd(), "pnpm-lock.yaml")
-        )
-          ? "pnpm"
-          : fs.existsSync(path.resolve(process.cwd(), "yarn.lock"))
-          ? "yarn"
-          : "npm";
+        const pkgManager = fs.existsSync(path.resolve(process.cwd(), 'pnpm-lock.yaml'))
+          ? 'pnpm'
+          : fs.existsSync(path.resolve(process.cwd(), 'yarn.lock'))
+            ? 'yarn'
+            : 'npm';
 
         // 先卸载基础模板的冲突依赖，再安装适配依赖
         execSync(`${pkgManager} uninstall react react-dom`, {
           cwd: projectPath,
-          stdio: "ignore",
+          stdio: 'ignore',
         });
-        execSync(`${pkgManager} install ${deps.join(" ")}`, {
+        execSync(`${pkgManager} install ${deps.join(' ')}`, {
           cwd: projectPath,
-          stdio: "ignore",
+          stdio: 'ignore',
         });
 
         spinner.succeed(chalk.green(`依赖安装完成（使用 ${pkgManager}）！`));
       }
 
       // 步骤6：输出成功信息和使用指南
-      console.log(
-        "\n" + logSymbols.success,
-        chalk.green("React 项目创建成功！")
-      );
-      console.log("\n📦 内置核心依赖：");
-      console.log(chalk.cyan(`  - React ${reactVersion.replace("react", "")}`));
-      console.log(
-        chalk.cyan(
-          `  - 语言：${language === "ts" ? "TypeScript" : "JavaScript"}`
-        )
-      );
+      console.log('\n' + logSymbols.success, chalk.green('React 项目创建成功！'));
+      console.log('\n📦 内置核心依赖：');
+      console.log(chalk.cyan(`  - React ${reactVersion.replace('react', '')}`));
+      console.log(chalk.cyan(`  - 语言：${language === 'ts' ? 'TypeScript' : 'JavaScript'}`));
       console.log(chalk.cyan(`  - 路由：react-router-dom`));
       console.log(chalk.cyan(`  - 状态管理：@reduxjs/toolkit + react-redux`));
       console.log(chalk.cyan(`  - 网络请求：axios（已封装拦截器）`));
@@ -252,18 +232,12 @@ program
         console.log(chalk.cyan(`  - UI 组件：antd + @ant-design/icons`));
       }
 
-      console.log("\n🚀 下一步操作：");
+      console.log('\n🚀 下一步操作：');
       console.log(chalk.cyan(`  cd ${projectName}`));
-      console.log(
-        chalk.cyan(
-          `  ${
-            installDeps ? "" : `${pkgManager} install && `
-          }${pkgManager} run dev`
-        )
-      );
+      console.log(chalk.cyan(`  ${installDeps ? '' : `${pkgManager} install && `}${pkgManager} run dev`));
     } catch (err) {
-      spinner.fail(chalk.red("操作失败！"));
-      console.error(logSymbols.error, chalk.red(err.message || "未知错误"));
+      spinner.fail(chalk.red('操作失败！'));
+      console.error(logSymbols.error, chalk.red(err.message || '未知错误'));
       // 清理失败的项目目录
       if (fs.existsSync(projectPath)) {
         fs.removeSync(projectPath);
@@ -281,27 +255,12 @@ program.parse(process.argv);
  * @param {string} language 语言类型（ts/js）
  * @param {boolean} needAntd 是否需要 AntD
  */
-async function injectBusinessCode(
-  projectPath,
-  reactVersion,
-  language,
-  needAntd
-) {
-  const srcPath = path.join(projectPath, "src");
-  const helperPath = path.join(__dirname, "template-helpers");
+async function injectBusinessCode(projectPath, reactVersion, language, needAntd) {
+  const srcPath = path.join(projectPath, 'src');
+  const helperPath = path.join(__dirname, 'template-helpers');
 
   // 1. 创建完整业务目录
-  const dirs = [
-    "api",
-    "store",
-    "store/slices",
-    "routes",
-    "components",
-    "utils",
-    "pages",
-    "styles",
-    "types",
-  ];
+  const dirs = ['api', 'store', 'store/slices', 'routes', 'components', 'utils', 'pages', 'styles', 'types'];
   dirs.forEach((dir) => {
     const dirPath = path.join(srcPath, dir);
     fs.ensureDirSync(dirPath);
@@ -312,9 +271,7 @@ async function injectBusinessCode(
     const fromPath = path.join(helperPath, from);
     const toPath = path.join(srcPath, to);
     // 适配 TS/JS 后缀
-    const toPathWithExt = to
-      .replace(/\.tsx?/, `.${language}x`)
-      .replace(/\.ts/, `.${language}`);
+    const toPathWithExt = to.replace(/\.tsx?/, `.${language}x`).replace(/\.ts/, `.${language}`);
     // 确保目标目录存在
     fs.ensureDirSync(path.dirname(toPathWithExt));
     // 复制文件（模板文件不存在时跳过，避免报错）
@@ -326,53 +283,53 @@ async function injectBusinessCode(
   };
 
   // 复制核心业务模块
-  copyTemplate("store/index.ts", "store/index.ts");
-  copyTemplate("store/slices/user.ts", "store/slices/user.ts");
-  copyTemplate("api/request.ts", "api/request.ts");
-  copyTemplate("utils/index.ts", "utils/index.ts");
-  copyTemplate("types/global.d.ts", "types/global.d.ts");
-  copyTemplate("components/Layout.tsx", "components/Layout.tsx");
-  copyTemplate("components/Layout.css", "components/Layout.css");
-  copyTemplate("components/PrivateRoute.tsx", "components/PrivateRoute.tsx");
-  copyTemplate("pages/Home.tsx", "pages/Home.tsx");
-  copyTemplate("pages/Login.tsx", "pages/Login.tsx");
-  copyTemplate("pages/User.tsx", "pages/User.tsx");
-  copyTemplate("pages/NotFound.tsx", "pages/NotFound.tsx");
-  copyTemplate("styles/global.css", "styles/global.css");
+  copyTemplate('store/index.ts', 'store/index.ts');
+  copyTemplate('store/slices/user.ts', 'store/slices/user.ts');
+  copyTemplate('api/request.ts', 'api/request.ts');
+  copyTemplate('utils/index.ts', 'utils/index.ts');
+  copyTemplate('types/global.d.ts', 'types/global.d.ts');
+  copyTemplate('components/Layout.tsx', 'components/Layout.tsx');
+  copyTemplate('components/Layout.css', 'components/Layout.css');
+  copyTemplate('components/PrivateRoute.tsx', 'components/PrivateRoute.tsx');
+  copyTemplate('pages/Home.tsx', 'pages/Home.tsx');
+  copyTemplate('pages/Login.tsx', 'pages/Login.tsx');
+  copyTemplate('pages/User.tsx', 'pages/User.tsx');
+  copyTemplate('pages/NotFound.tsx', 'pages/NotFound.tsx');
+  copyTemplate('styles/global.css', 'styles/global.css');
 
   // 3. 生成动态业务代码（覆盖基础模板）
   const codeGenerators = [
     {
-      path: "api/request",
-      generator: language === "ts" ? getAxiosTsCode : getAxiosJsCode,
+      path: 'api/request',
+      generator: language === 'ts' ? getAxiosTsCode : getAxiosJsCode,
     },
     {
-      path: "store/index",
-      generator: language === "ts" ? getStoreTsCode : getStoreJsCode,
+      path: 'store/index',
+      generator: language === 'ts' ? getStoreTsCode : getStoreJsCode,
       params: [reactVersion],
     },
     {
-      path: "store/slices/user",
-      generator: language === "ts" ? getUserSliceTsCode : getUserSliceJsCode,
+      path: 'store/slices/user',
+      generator: language === 'ts' ? getUserSliceTsCode : getUserSliceJsCode,
     },
     {
-      path: "routes/index",
-      generator: language === "ts" ? getRouterTsCode : getRouterJsCode,
+      path: 'routes/index',
+      generator: language === 'ts' ? getRouterTsCode : getRouterJsCode,
       params: [reactVersion],
     },
     {
       path: `main.${language}x`,
-      generator: language === "ts" ? getMainTsCode : getMainJsCode,
+      generator: language === 'ts' ? getMainTsCode : getMainJsCode,
       params: [reactVersion, needAntd],
     },
     {
       path: `App.${language}x`,
-      generator: language === "ts" ? getAppTsCode : getAppJsCode,
+      generator: language === 'ts' ? getAppTsCode : getAppJsCode,
       params: [needAntd],
     },
     {
-      path: "utils/index",
-      generator: language === "ts" ? getUtilsTsCode : getUtilsJsCode,
+      path: 'utils/index',
+      generator: language === 'ts' ? getUtilsTsCode : getUtilsJsCode,
     },
   ];
 
@@ -384,41 +341,41 @@ async function injectBusinessCode(
 
   // 4. 生成环境变量文件
   fs.writeFileSync(
-    path.join(projectPath, ".env"),
+    path.join(projectPath, '.env'),
     `VITE_API_BASE_URL=http://localhost:3000/api
 VITE_APP_TITLE=React业务模板
 VITE_APP_ENV=development`
   );
 
   // 5. TS 项目专属配置（解决类型和路径别名问题）
-  if (language === "ts") {
-    const tsconfigPath = path.join(projectPath, "tsconfig.json");
+  if (language === 'ts') {
+    const tsconfigPath = path.join(projectPath, 'tsconfig.json');
     if (fs.existsSync(tsconfigPath)) {
       const tsconfig = fs.readJsonSync(tsconfigPath);
       // 配置路径别名和类型检查
       tsconfig.compilerOptions = {
         ...tsconfig.compilerOptions,
-        target: reactVersion === "react17" ? "ES2018" : "ES2020",
-        lib: ["DOM", "DOM.Iterable", "ESNext"],
-        module: "ESNext",
-        jsx: "react-jsx",
+        target: reactVersion === 'react17' ? 'ES2018' : 'ES2020',
+        lib: ['DOM', 'DOM.Iterable', 'ESNext'],
+        module: 'ESNext',
+        jsx: 'react-jsx',
         skipLibCheck: true,
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
         strict: true,
         forceConsistentCasingInFileNames: true,
-        moduleResolution: "NodeNext",
+        moduleResolution: 'NodeNext',
         resolveJsonModule: true,
         isolatedModules: true,
         noEmit: true,
-        baseUrl: ".",
+        baseUrl: '.',
         paths: {
-          "@/*": ["src/*"], // 关键：@ 映射到 src 目录
+          '@/*': ['src/*'], // 关键：@ 映射到 src 目录
         },
       };
       // 确保扫描所有业务文件
-      tsconfig.include = ["src/**/*", "types/**/*", "vite-env.d.ts"];
-      tsconfig.exclude = ["node_modules", "dist"];
+      tsconfig.include = ['src/**/*', 'types/**/*', 'vite-env.d.ts'];
+      tsconfig.exclude = ['node_modules', 'dist'];
       // 写入配置
       fs.writeJsonSync(tsconfigPath, tsconfig, { spaces: 2 });
     }
@@ -465,10 +422,7 @@ declare interface Window {
   __APP_VERSION__: string;
 }
 `;
-    fs.writeFileSync(
-      path.join(srcPath, "types", "global.d.ts"),
-      globalDtsCode.trim()
-    );
+    fs.writeFileSync(path.join(srcPath, 'types', 'global.d.ts'), globalDtsCode.trim());
 
     // 生成 Vite TS 类型声明
     const viteEnvDtsCode = `/// <reference types="vite/client" />
@@ -482,10 +436,7 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }`;
-    fs.writeFileSync(
-      path.join(projectPath, "vite-env.d.ts"),
-      viteEnvDtsCode.trim()
-    );
+    fs.writeFileSync(path.join(projectPath, 'vite-env.d.ts'), viteEnvDtsCode.trim());
   }
 }
 
@@ -940,11 +891,9 @@ export default userSlice.reducer;`;
 
 /** 路由配置（TS） */
 function getRouterTsCode(reactVersion) {
-  const isReact17 = reactVersion === "react17";
+  const isReact17 = reactVersion === 'react17';
   return `import { ${
-    isReact17
-      ? "BrowserRouter as Router, Route, Switch"
-      : "createBrowserRouter, RouterProvider, RouteObject"
+    isReact17 ? 'BrowserRouter as Router, Route, Switch' : 'createBrowserRouter, RouterProvider, RouteObject'
   } } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
@@ -954,9 +903,7 @@ import NotFound from '@/pages/NotFound';
 import { PrivateRouteForReact17, PrivateRouteForReact18 } from '@/components/PrivateRoute';
 
 // 选择路由守卫版本
-const PrivateRoute = ${
-    isReact17 ? "PrivateRouteForReact17" : "PrivateRouteForReact18"
-  };
+const PrivateRoute = ${isReact17 ? 'PrivateRouteForReact17' : 'PrivateRouteForReact18'};
 
 // 路由配置
 ${
@@ -1002,11 +949,9 @@ export default routes;`;
 
 /** 路由配置（JS） */
 function getRouterJsCode(reactVersion) {
-  const isReact17 = reactVersion === "react17";
+  const isReact17 = reactVersion === 'react17';
   return `import { ${
-    isReact17
-      ? "BrowserRouter as Router, Route, Switch"
-      : "createBrowserRouter, RouterProvider"
+    isReact17 ? 'BrowserRouter as Router, Route, Switch' : 'createBrowserRouter, RouterProvider'
   } } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
@@ -1016,9 +961,7 @@ import NotFound from '@/pages/NotFound';
 import { PrivateRouteForReact17, PrivateRouteForReact18 } from '@/components/PrivateRoute';
 
 // 选择路由守卫版本
-const PrivateRoute = ${
-    isReact17 ? "PrivateRouteForReact17" : "PrivateRouteForReact18"
-  };
+const PrivateRoute = ${isReact17 ? 'PrivateRouteForReact17' : 'PrivateRouteForReact18'};
 
 // 路由配置
 ${
@@ -1064,14 +1007,13 @@ export default routes;`;
 
 /** 入口文件（TSX） */
 function getMainTsCode(reactVersion, needAntd) {
-  const isReact18Plus =
-    reactVersion === "react18" || reactVersion === "react19";
-  return `import React ${isReact18Plus ? ", { createRoot }" : ""} from 'react';
-import ReactDOM ${isReact18Plus ? "" : ".default"} from 'react-dom';
+  const isReact18Plus = reactVersion === 'react18' || reactVersion === 'react19';
+  return `import React ${isReact18Plus ? ', { createRoot }' : ''} from 'react';
+import ReactDOM ${isReact18Plus ? '' : '.default'} from 'react-dom';
 import { Provider } from 'react-redux';
 import store from '@/store';
 import routes from '@/routes';
-${needAntd ? "import 'antd/dist/reset.css';" : ""}
+${needAntd ? "import 'antd/dist/reset.css';" : ''}
 import '@/styles/global.css';
 
 const rootElement = document.getElementById('root');
@@ -1104,14 +1046,13 @@ ReactDOM.render(
 
 /** 入口文件（JSX） */
 function getMainJsCode(reactVersion, needAntd) {
-  const isReact18Plus =
-    reactVersion === "react18" || reactVersion === "react19";
-  return `import React ${isReact18Plus ? ", { createRoot }" : ""} from 'react';
-import ReactDOM ${isReact18Plus ? "" : ".default"} from 'react-dom';
+  const isReact18Plus = reactVersion === 'react18' || reactVersion === 'react19';
+  return `import React ${isReact18Plus ? ', { createRoot }' : ''} from 'react';
+import ReactDOM ${isReact18Plus ? '' : '.default'} from 'react-dom';
 import { Provider } from 'react-redux';
 import store from '@/store';
 import routes from '@/routes';
-${needAntd ? "import 'antd/dist/reset.css';" : ""}
+${needAntd ? "import 'antd/dist/reset.css';" : ''}
 import '@/styles/global.css';
 
 const rootElement = document.getElementById('root');

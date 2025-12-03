@@ -3,17 +3,9 @@ import { Table, Spin, Button, Typography } from 'antd';
 import type { ColumnType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from '@/utils/index';
+import type { ListItem } from './type/home';
 
 const { Text } = Typography;
-
-// 表格数据类型
-interface ListItem {
-  id: string;
-  name: string;
-  status: 'normal' | 'disabled';
-  createTime: string;
-  operator: string;
-}
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -35,6 +27,13 @@ const Home: React.FC = () => {
       createTime: new Date().toISOString(),
       operator: '普通用户',
     },
+    {
+      id: '3',
+      name: '任务2',
+      status: 'normal',
+      createTime: new Date().toISOString(),
+      operator: '普通用户',
+    },
   ];
 
   // 表格列配置
@@ -45,22 +44,36 @@ const Home: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      render: (status) => (status === 'normal' ? <Text type="success">正常</Text> : <Text type="danger">禁用</Text>),
+      render: (status: string) =>
+        status === 'normal' ? <Text type="success">正常</Text> : <Text type="danger">禁用</Text>,
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
       key: 'createTime',
-      render: (time) => formatDate(time, 'yyyy-MM-dd HH:mm:ss'),
+      render: (time: string): string => formatDate(time, 'yyyy-MM-dd HH:mm:ss'),
     },
     { title: '操作人', dataIndex: 'operator', key: 'operator' },
     {
       title: '操作',
       key: 'action',
       render: (_, record) => (
-        <Button type="text" onClick={() => navigate(`/detail/${record.id}`)}>
-          查看详情
-        </Button>
+        <>
+          <Button
+            type="text"
+            onClick={() => navigate(`/detail/${record.id}`)}
+            style={{ marginRight: 8 }} // 增加间距（优化样式）
+          >
+            查看详情
+          </Button>
+          <Button
+            type="text"
+            onClick={(): void => navigate(`/edit/${record.id}`)}
+            danger // 编辑按钮可加 danger 样式区分（可选）
+          >
+            编辑
+          </Button>
+        </>
       ),
     },
   ];

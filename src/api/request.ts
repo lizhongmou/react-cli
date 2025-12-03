@@ -1,6 +1,5 @@
-// 最终完美版：100% 无类型错误，兼容 Axios 1.x+
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosRequestHeaders } from 'axios';
-import { axiosInstance, AxiosHeaders } from './axios.config'; // 导入 AxiosHeaders
+import { axiosInstance, AxiosHeaders } from './axios.config';
 
 // 定义通用响应类型（后端返回的业务响应格式）
 export interface ApiResponse<T = unknown> {
@@ -63,13 +62,6 @@ export const request = {
     return axiosInstance.get<ApiResponse<T>>(url, normalizedConfig).then(extractApiResponse);
   },
 
-  /**
-   * POST 请求
-   * @param url 请求地址
-   * @param data 请求数据（可选）
-   * @param config 请求配置（可选）
-   * @returns Promise<ApiResponse<T>> 统一返回业务响应格式
-   */
   post: <T = unknown>(
     url: string,
     data?: RequestData,
@@ -78,7 +70,6 @@ export const request = {
       [key: string]: unknown;
     }
   ): Promise<ApiResponse<T>> => {
-    // 模拟登录成功响应（保持原有逻辑）
     if (url === '/system/login' && data instanceof Object) {
       const { username, password } = data as Record<string, string>;
       if (username === 'test' && password === '123456') {
@@ -112,13 +103,6 @@ export const request = {
     return axiosInstance.post<ApiResponse<T>>(url, data, normalizedConfig).then(extractApiResponse);
   },
 
-  /**
-   * PUT 请求
-   * @param url 请求地址
-   * @param data 请求数据（可选）
-   * @param config 请求配置（可选）
-   * @returns Promise<ApiResponse<T>> 统一返回业务响应格式
-   */
   put: <T = unknown>(
     url: string,
     data?: RequestData,
@@ -135,12 +119,6 @@ export const request = {
     return axiosInstance.put<ApiResponse<T>>(url, data, normalizedConfig).then(extractApiResponse);
   },
 
-  /**
-   * DELETE 请求
-   * @param url 请求地址
-   * @param config 请求配置（可选）
-   * @returns Promise<ApiResponse<T>> 统一返回业务响应格式
-   */
   delete: <T = unknown>(
     url: string,
     config?: {
@@ -156,13 +134,6 @@ export const request = {
     return axiosInstance.delete<ApiResponse<T>>(url, normalizedConfig).then(extractApiResponse);
   },
 
-  /**
-   * 文件上传请求
-   * @param url 上传地址
-   * @param file 待上传文件
-   * @param config 请求配置（可选）
-   * @returns Promise<ApiResponse<T>> 统一返回业务响应格式
-   */
   upload: <T = unknown>(
     url: string,
     file: File,

@@ -2,18 +2,19 @@ import { message } from 'antd';
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import { axiosInstance } from './axios.config';
 import { ENV } from '@/utils/env';
+import { NavigateFunction, useNavigate } from 'react-router-dom';
 
 // 响应拦截器增强
 axiosInstance.interceptors.response.use(
   (response) => {
     const res = response.data;
+    const nav: NavigateFunction = useNavigate();
     // 业务错误（后端自定义错误码）
     if (res.code !== 200) {
       // 特殊错误码处理
       if (res.code === 401) {
-        // 未授权：清除 Token 并跳转登录页
-        sessionStorage.removeItem('token');
-        window.location.href = '/login';
+        sessionStorage.removeItem('token'); // 未授权：清除 Token 并跳转登录页
+        nav('/login');
       } else if (res.code === 403) {
         message.error('无权限访问');
       } else {
@@ -44,9 +45,6 @@ axiosInstance.interceptors.response.use(
   }
 );
 
-/**
- * 请求拦截器：添加 Token + 类型安全处理
- */
 export const setupRequestInterceptor = () => {
   axiosInstance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
@@ -83,8 +81,8 @@ export const setupResponseInterceptor = () => {
       return res;
     },
     (error: AxiosError) => {
-      const status = error.response?.status;
-      const errorMsg = error.message || '网络异常';
+      const status: number | undefined = error.response?.status;
+      const errorMsg: string = error.message || '网络异常';
 
       // 分类处理 HTTP 错误状态码
       switch (status) {
@@ -121,9 +119,7 @@ export const setupResponseInterceptor = () => {
   );
 };
 
-/**
- * 初始化所有拦截器
- */
+// 初始化所有拦截器
 export const setupInterceptors = () => {
   setupRequestInterceptor();
   setupResponseInterceptor();

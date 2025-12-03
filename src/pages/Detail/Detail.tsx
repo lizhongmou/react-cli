@@ -10,7 +10,7 @@ const Detail: React.FC = () => {
   return (
     <Spin spinning={loading}>
       <Card title={`详情页 - ID: ${id}`} style={{ margin: 20 }}>
-        {/* 后续补充详情内容 */}
+        12
       </Card>
     </Spin>
   );
